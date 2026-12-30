@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HAPPY BIRTHDAY THEO!</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        text-align: center;
+        padding: 50px 20px;
+        background-color: #f4fbf4;
+        overflow-x: hidden;
+      }
+
+      .title-wrapper {
+        position: relative;
+        display: inline-block;
+        padding: 15px 25px;
+        margin-bottom: 10px;
+      }
+
+      .title-text {
+        position: relative;
+        z-index: 2;
+        margin: 0;
+        font-size: 20px;
+      }
+
+      .confetti {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        z-index: 1;
+        pointer-events: none;
+        animation: burst 1.8s ease-out forwards;
+      }
+
+      @keyframes burst {
+        0% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
+        }
+        75% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translate(var(--tx), var(--ty)) scale(1) rotate(var(--rot));
+        }
+      }
+
+      .frog-btn {
+        position: relative;
+        display: inline-block;
+        margin-top: 45px;
+        margin-bottom: 20px;
+        padding: 24px 32px 20px;
+        background-color: #4CAF50;
+        color: #ffffff;
+        font-weight: bold;
+        font-size: 16px;
+        text-decoration: none;
+        border-radius: 50px 50px 40px 40px;
+        border-bottom: 6px solid #2E7D32;
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        transition: transform 0.15s ease, background-color 0.15s ease;
+        cursor: pointer;
+      }
+
+      .frog-btn:hover {
+        background-color: #45a049;
+        transform: translateY(-4px);
+      }
+      .frog-btn:active {
+        transform: translateY(2px);
+        border-bottom-width: 2px;
+      }
+
+      .eye {
+        position: absolute;
+        top: -26px;
+        width: 34px;
+        height: 34px;
+        background-color: #4CAF50;
+        border-radius: 50%;
+      }
+      .eye.left { left: 32px; }
+      .eye.right { right: 32px; }
+
+      .eye::before {
+        content: "";
+        position: absolute;
+        top: 5px;
+        left: 5px;
+        width: 24px;
+        height: 24px;
+        background-color: #ffffff;
+        border-radius: 50%;
+      }
+
+      .eye::after {
+        content: "";
+        position: absolute;
+        top: 10px;
+        left: 11px;
+        width: 12px;
+        height: 12px;
+        background-color: #1b1b1b;
+        border-radius: 50%;
+      }
+
+      .cheek {
+        position: absolute;
+        bottom: 14px;
+        width: 16px;
+        height: 10px;
+        background-color: #ff8a80;
+        border-radius: 50%;
+        opacity: 0.7;
+      }
+      .cheek.left { left: 16px; }
+      .cheek.right { right: 16px; }
+    </style>
+  </head>
+  <body>
+    <div class="title-wrapper" id="titleBox">
+      <p class="title-text"><strong>DOWNLOADING INSTRUCTIONS NOW...</strong></p>
+    </div>
+
+    <br>
+
+    <a id="dl" class="frog-btn" href="instructions.pdf" download="INSTRUCTIONS-FOR-THEO.pdf">
+      <span class="eye left"></span>
+      <span class="eye right"></span>
+      <span class="cheek left"></span>
+      <span class="cheek right"></span>
+      DOOT THIS FROG IF THE DOWNLOAD DOESN'T START.
+    </a>
+
+    <p style="margin-top: 30px; font-size: 14px;">IF YOU NEED FURTHER ASSISTANCE, PLEASE CONTACT US AT <a href="tel:4042038369">404-203-8369</a>.</p>
+
+    <script>
+      document.getElementById('dl').click();
+
+      const titleBox = document.getElementById('titleBox');
+      const colors = ['#D01012', '#F5CD2F', '#0055BF', '#237841', '#FE8A18'];
+
+      function popConfetti() {
+        for (let i = 0; i < 35; i++) {
+          const piece = document.createElement('span');
+          piece.className = 'confetti';
+          piece.style.backgroundColor = colors[i % colors.length];
+
+          const angle = Math.random() * Math.PI * 2;
+          const distX = Math.cos(angle) * (90 + Math.random() * 110);
+          const distY = Math.sin(angle) * (45 + Math.random() * 60);
+          const rot = (Math.random() - 0.5) * 720 + 'deg';
+
+          piece.style.setProperty('--tx', distX + 'px');
+          piece.style.setProperty('--ty', distY + 'px');
+          piece.style.setProperty('--rot', rot);
+
+          titleBox.appendChild(piece);
+          setTimeout(() => piece.remove(), 1800);
+        }
+      }
+
+      popConfetti();
+      setInterval(popConfetti, 3000);
+    </script>
+  </body>
+</html>
