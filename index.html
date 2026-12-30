@@ -15,35 +15,84 @@
       }
 
       .screen {
-        transition: opacity 0.6s ease, transform 0.6s ease;
+        transition: opacity 0.5s ease, transform 0.5s ease;
       }
 
-      #introScreen {
+      .full-overlay {
         position: fixed;
         inset: 0;
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 18vh 20px 20px;
         background-color: #e8f1fa;
-        z-index: 100;
+        padding: 20px;
       }
 
-      #introScreen.hidden {
+      .hidden {
         opacity: 0;
         pointer-events: none;
         transform: scale(1.03);
       }
 
-      #mainScreen {
-        opacity: 0;
-        transform: translateY(10px);
-        padding-top: 40px;
+      #startScreen {
+        z-index: 120;
       }
 
-      #mainScreen.visible {
-        opacity: 1;
-        transform: translateY(0);
+      .start-btn {
+        background-color: #002664;
+        color: #ffffff;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        padding: 20px 54px;
+        border: none;
+        border-radius: 50px;
+        border-bottom: 6px solid #001538;
+        box-shadow: 0 8px 20px rgba(0, 38, 100, 0.25);
+        cursor: pointer;
+        transition: transform 0.15s ease, background-color 0.15s ease;
+      }
+
+      .start-btn:hover {
+        background-color: #00358c;
+        transform: translateY(-3px);
+      }
+
+      .start-btn:active {
+        transform: translateY(2px);
+        border-bottom-width: 2px;
+      }
+
+      #countdownScreen {
+        z-index: 110;
+      }
+
+      .count-wrapper {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .count-num {
+        position: relative;
+        z-index: 2;
+        font-size: 110px;
+        font-weight: 900;
+        color: #002664;
+        margin: 0;
+        line-height: 1;
+        animation: popNumber 0.85s ease-out;
+      }
+
+      @keyframes popNumber {
+        0% { transform: scale(0.4); opacity: 0; }
+        35% { transform: scale(1.15); opacity: 1; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+
+      #introScreen {
+        z-index: 100;
       }
 
       .title-wrapper {
@@ -75,10 +124,10 @@
         position: absolute;
         top: 0;
         left: 0;
-        width: 9px;
-        height: 9px;
+        width: 10px;
+        height: 10px;
         border-radius: 2px;
-        animation: burst 1.7s cubic-bezier(0.15, 0.85, 0.35, 1) forwards;
+        animation: burst 1.5s cubic-bezier(0.15, 0.85, 0.35, 1) forwards;
       }
 
       @keyframes burst {
@@ -117,8 +166,8 @@
       .smoke {
         position: absolute;
         top: 50%;
-        right: 36px;
-        width: 120px;
+        right: 34px;
+        width: 105px;
         height: 4px;
         background: linear-gradient(to left, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0));
         transform: translateY(-50%);
@@ -128,7 +177,7 @@
       @keyframes flyOut {
         0% {
           opacity: 0;
-          transform: translate(var(--sx), var(--sy)) rotate(var(--ang)) scale(0.5);
+          transform: translate(var(--sx), var(--sy)) rotate(var(--ang)) scale(0.45);
         }
         12% {
           opacity: 1;
@@ -138,8 +187,19 @@
         }
         100% {
           opacity: 0;
-          transform: translate(var(--ex), var(--ey)) rotate(var(--ang)) scale(1.25);
+          transform: translate(var(--ex), var(--ey)) rotate(var(--ang)) scale(1.15);
         }
+      }
+
+      #mainScreen {
+        opacity: 0;
+        transform: translateY(10px);
+        padding-top: 40px;
+      }
+
+      #mainScreen.visible {
+        opacity: 1;
+        transform: translateY(0);
       }
 
       .sub-line {
@@ -240,7 +300,17 @@
     </style>
   </head>
   <body>
-    <div id="introScreen" class="screen">
+    <div id="startScreen" class="screen full-overlay">
+      <button id="startBtn" class="start-btn">START</button>
+    </div>
+
+    <div id="countdownScreen" class="screen full-overlay hidden">
+      <div class="count-wrapper" id="countBox">
+        <div id="countNum" class="count-num">3</div>
+      </div>
+    </div>
+
+    <div id="introScreen" class="screen full-overlay hidden">
       <div class="title-wrapper">
         <span class="cannon left" id="leftCannon"></span>
         <h1 class="title-text">HAPPY BIRTHDAY THEO!</h1>
@@ -273,10 +343,39 @@
     </div>
 
     <script>
+      const startBtn = document.getElementById('startBtn');
+      const startScreen = document.getElementById('startScreen');
+      const countdownScreen = document.getElementById('countdownScreen');
+      const countBox = document.getElementById('countBox');
+      const countNum = document.getElementById('countNum');
+      const introScreen = document.getElementById('introScreen');
+      const mainScreen = document.getElementById('mainScreen');
       const leftCannon = document.getElementById('leftCannon');
       const rightCannon = document.getElementById('rightCannon');
       const jetLayer = document.getElementById('jetLayer');
+
       const colors = ['#002664', '#F5B800', '#FFFFFF'];
+
+      function fireRadialBurst(container) {
+        for (let i = 0; i < 40; i++) {
+          const piece = document.createElement('span');
+          piece.className = 'confetti';
+          piece.style.backgroundColor = colors[i % colors.length];
+
+          const angle = Math.random() * Math.PI * 2;
+          const power = 70 + Math.random() * 110;
+          const distX = Math.cos(angle) * power;
+          const distY = Math.sin(angle) * power;
+          const rot = (Math.random() - 0.5) * 720 + 'deg';
+
+          piece.style.setProperty('--tx', distX + 'px');
+          piece.style.setProperty('--ty', distY + 'px');
+          piece.style.setProperty('--rot', rot);
+
+          container.appendChild(piece);
+          setTimeout(() => piece.remove(), 1500);
+        }
+      }
 
       function fireSideBurst(cannon, direction) {
         for (let i = 0; i < 26; i++) {
@@ -284,10 +383,10 @@
           piece.className = 'confetti';
           piece.style.backgroundColor = colors[i % colors.length];
 
-          const spreadAngle = (Math.random() - 0.65) * 1.6;
+          const spreadAngle = (Math.random() - 0.5) * 2.2;
           const power = 65 + Math.random() * 125;
           const distX = Math.cos(spreadAngle) * power * direction;
-          const distY = Math.sin(spreadAngle) * power - 15;
+          const distY = Math.sin(spreadAngle) * power;
           const rot = (Math.random() - 0.5) * 720 + 'deg';
 
           piece.style.setProperty('--tx', distX + 'px');
@@ -295,58 +394,93 @@
           piece.style.setProperty('--rot', rot);
 
           cannon.appendChild(piece);
-          setTimeout(() => piece.remove(), 1700);
+          setTimeout(() => piece.remove(), 1500);
         }
       }
 
-      const formationAngles = [-140, -122, -105, -90, -75, -58, -40];
-      const startSpreadX = [-150, -100, -50, 0, 50, 100, 150];
-      const jetSVG = `
-        <svg width="46" height="36" viewBox="0 0 34 26" style="display:block;">
-          <polygon points="34,13 18,9 10,1 6,1 11,10 3,7 1,10 6,13 1,16 3,19 11,16 6,25 10,25 18,17" fill="#002664"/>
-          <polygon points="29,13 15,11.5 15,14.5" fill="#F5B800"/>
-          <line x1="9" y1="3" x2="11" y2="9" stroke="#F5B800" stroke-width="1.3"/>
-          <line x1="9" y1="23" x2="11" y2="17" stroke="#F5B800" stroke-width="1.3"/>
-          <ellipse cx="23" cy="13" rx="3.5" ry="1.4" fill="#FFD54F"/>
-        </svg>
-      `;
+      function launchBlueAngels() {
+        const startSpreadX = [-145, -96, -48, 0, 48, 96, 145];
+        const topAngles = [-138, -121, -105, -90, -75, -59, -42];
+        const bottomAngles = [138, 121, 105, 90, 75, 59, 42];
+        const travelDist = 215;
 
-      formationAngles.forEach((deg, idx) => {
-        const rad = (deg * Math.PI) / 180;
-        const vOffset = Math.abs(idx - 3);
-        const startX = startSpreadX[idx];
-        const startY = -10 + vOffset * 5;
-        const travelDist = 260;
+        const jetSVG = `
+          <svg width="42" height="32" viewBox="0 0 34 26" style="display:block;">
+            <polygon points="34,13 18,9 10,1 6,1 11,10 3,7 1,10 6,13 1,16 3,19 11,16 6,25 10,25 18,17" fill="#002664"/>
+            <polygon points="29,13 15,11.5 15,14.5" fill="#F5B800"/>
+            <line x1="9" y1="3" x2="11" y2="9" stroke="#F5B800" stroke-width="1.3"/>
+            <line x1="9" y1="23" x2="11" y2="17" stroke="#F5B800" stroke-width="1.3"/>
+            <ellipse cx="23" cy="13" rx="3.5" ry="1.4" fill="#FFD54F"/>
+          </svg>
+        `;
 
-        const wrap = document.createElement('div');
-        wrap.className = 'jet-wrap';
-        wrap.style.setProperty('--sx', startX + 'px');
-        wrap.style.setProperty('--sy', startY + 'px');
-        wrap.style.setProperty('--ex', (startX + Math.cos(rad) * travelDist) + 'px');
-        wrap.style.setProperty('--ey', (startY + Math.sin(rad) * travelDist) + 'px');
-        wrap.style.setProperty('--ang', deg + 'deg');
-        wrap.style.setProperty('--delay', vOffset * 0.1 + 's');
-        wrap.innerHTML = `<span class="smoke"></span>${jetSVG}`;
+        function createFormation(angles, yDirection) {
+          angles.forEach((deg, idx) => {
+            const rad = (deg * Math.PI) / 180;
+            const vOffset = Math.abs(idx - 3);
+            const startX = startSpreadX[idx];
+            const startY = yDirection * (18 - vOffset * 4);
 
-        jetLayer.appendChild(wrap);
+            const wrap = document.createElement('div');
+            wrap.className = 'jet-wrap';
+            wrap.style.setProperty('--sx', startX + 'px');
+            wrap.style.setProperty('--sy', startY + 'px');
+            wrap.style.setProperty('--ex', (startX + Math.cos(rad) * travelDist) + 'px');
+            wrap.style.setProperty('--ey', (startY + Math.sin(rad) * travelDist) + 'px');
+            wrap.style.setProperty('--ang', deg + 'deg');
+            wrap.style.setProperty('--delay', vOffset * 0.1 + 's');
+            wrap.innerHTML = `<span class="smoke"></span>${jetSVG}`;
+
+            jetLayer.appendChild(wrap);
+          });
+        }
+
+        createFormation(topAngles, -1);
+        createFormation(bottomAngles, 1);
+      }
+
+      function showNumber(num) {
+        countNum.textContent = num;
+        countNum.style.animation = 'none';
+        void countNum.offsetWidth;
+        countNum.style.animation = 'popNumber 0.85s ease-out';
+        fireRadialBurst(countBox);
+      }
+
+      startBtn.addEventListener('click', () => {
+        startScreen.classList.add('hidden');
+        countdownScreen.classList.remove('hidden');
+
+        showNumber(3);
+
+        setTimeout(() => showNumber(2), 1000);
+        setTimeout(() => showNumber(1), 2000);
+
+        setTimeout(() => {
+          countdownScreen.classList.add('hidden');
+          introScreen.classList.remove('hidden');
+
+          launchBlueAngels();
+          fireSideBurst(leftCannon, -1);
+          fireSideBurst(rightCannon, 1);
+
+          setTimeout(() => {
+            fireSideBurst(leftCannon, -1);
+            fireSideBurst(rightCannon, 1);
+          }, 1350);
+
+          setTimeout(() => {
+            fireSideBurst(leftCannon, -1);
+            fireSideBurst(rightCannon, 1);
+          }, 2700);
+
+          setTimeout(() => {
+            introScreen.classList.add('hidden');
+            mainScreen.classList.add('visible');
+            document.getElementById('dl').click();
+          }, 4500);
+        }, 3000);
       });
-
-      fireSideBurst(leftCannon, -1);
-      fireSideBurst(rightCannon, 1);
-      setTimeout(() => {
-        fireSideBurst(leftCannon, -1);
-        fireSideBurst(rightCannon, 1);
-      }, 1350);
-      setTimeout(() => {
-        fireSideBurst(leftCannon, -1);
-        fireSideBurst(rightCannon, 1);
-      }, 2700);
-
-      setTimeout(() => {
-        document.getElementById('introScreen').classList.add('hidden');
-        document.getElementById('mainScreen').classList.add('visible');
-        document.getElementById('dl').click();
-      }, 4500);
     </script>
   </body>
 </html>
