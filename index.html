@@ -2,13 +2,13 @@
 <html>
   <head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Happy Birthday Theo!</title>
+    <title>HAPPY BIRTHDAY THEO!</title>
     <style>
       body {
         font-family: sans-serif;
         text-align: center;
         padding: 60px 20px;
-        background-color: #f4fbf4;
+        background-color: #e8f1fa;
         overflow-x: hidden;
         color: #1b1b1b;
         margin: 0;
@@ -24,9 +24,9 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background-color: #f4fbf4;
+        padding: 18vh 20px 20px;
+        background-color: #e8f1fa;
         z-index: 100;
-        padding: 20px;
       }
 
       #introScreen.hidden {
@@ -60,6 +60,41 @@
         letter-spacing: 0.5px;
       }
 
+      .cannon {
+        position: absolute;
+        top: 50%;
+        width: 1px;
+        height: 1px;
+        z-index: 1;
+        pointer-events: none;
+      }
+      .cannon.left { left: -12px; }
+      .cannon.right { right: -12px; }
+
+      .confetti {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 9px;
+        height: 9px;
+        border-radius: 2px;
+        animation: burst 1.7s cubic-bezier(0.15, 0.85, 0.35, 1) forwards;
+      }
+
+      @keyframes burst {
+        0% {
+          opacity: 1;
+          transform: translate(0, 0) scale(0.4) rotate(0deg);
+        }
+        75% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translate(var(--tx), var(--ty)) scale(1) rotate(var(--rot));
+        }
+      }
+
       .jet-layer {
         position: absolute;
         top: 50%;
@@ -85,7 +120,7 @@
         right: 36px;
         width: 120px;
         height: 4px;
-        background: linear-gradient(to left, rgba(255, 255, 255, 0.95), rgba(200, 215, 230, 0));
+        background: linear-gradient(to left, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0));
         transform: translateY(-50%);
         border-radius: 2px;
       }
@@ -103,7 +138,7 @@
         }
         100% {
           opacity: 0;
-          transform: translate(var(--ex), var(--ey)) rotate(var(--ang)) scale(1.3);
+          transform: translate(var(--ex), var(--ey)) rotate(var(--ang)) scale(1.25);
         }
       }
 
@@ -186,18 +221,6 @@
         border-radius: 50%;
       }
 
-      .cheek {
-        position: absolute;
-        bottom: 5px;
-        width: 8px;
-        height: 5px;
-        background-color: #ff8a80;
-        border-radius: 50%;
-        opacity: 0.75;
-      }
-      .cheek.left { left: 6px; }
-      .cheek.right { right: 6px; }
-
       .footer-line {
         font-size: 13px;
         color: #444444;
@@ -219,7 +242,9 @@
   <body>
     <div id="introScreen" class="screen">
       <div class="title-wrapper">
+        <span class="cannon left" id="leftCannon"></span>
         <h1 class="title-text">HAPPY BIRTHDAY THEO!</h1>
+        <span class="cannon right" id="rightCannon"></span>
         <div class="jet-layer" id="jetLayer"></div>
       </div>
     </div>
@@ -234,8 +259,6 @@
         <a id="dl" class="frog-btn" href="instructions.pdf" download="INSTRUCTIONS-FOR-THEO.pdf">
           <span class="eye left"></span>
           <span class="eye right"></span>
-          <span class="cheek left"></span>
-          <span class="cheek right"></span>
           FROG
         </a>
         IF THE DOWNLOAD DOESN'T START.
@@ -250,8 +273,34 @@
     </div>
 
     <script>
+      const leftCannon = document.getElementById('leftCannon');
+      const rightCannon = document.getElementById('rightCannon');
       const jetLayer = document.getElementById('jetLayer');
-      const formationAngles = [-135, -118, -102, -90, -78, -62, -45];
+      const colors = ['#002664', '#F5B800', '#FFFFFF'];
+
+      function fireSideBurst(cannon, direction) {
+        for (let i = 0; i < 26; i++) {
+          const piece = document.createElement('span');
+          piece.className = 'confetti';
+          piece.style.backgroundColor = colors[i % colors.length];
+
+          const spreadAngle = (Math.random() - 0.65) * 1.6;
+          const power = 65 + Math.random() * 125;
+          const distX = Math.cos(spreadAngle) * power * direction;
+          const distY = Math.sin(spreadAngle) * power - 15;
+          const rot = (Math.random() - 0.5) * 720 + 'deg';
+
+          piece.style.setProperty('--tx', distX + 'px');
+          piece.style.setProperty('--ty', distY + 'px');
+          piece.style.setProperty('--rot', rot);
+
+          cannon.appendChild(piece);
+          setTimeout(() => piece.remove(), 1700);
+        }
+      }
+
+      const formationAngles = [-140, -122, -105, -90, -75, -58, -40];
+      const startSpreadX = [-150, -100, -50, 0, 50, 100, 150];
       const jetSVG = `
         <svg width="46" height="36" viewBox="0 0 34 26" style="display:block;">
           <polygon points="34,13 18,9 10,1 6,1 11,10 3,7 1,10 6,13 1,16 3,19 11,16 6,25 10,25 18,17" fill="#002664"/>
@@ -265,21 +314,33 @@
       formationAngles.forEach((deg, idx) => {
         const rad = (deg * Math.PI) / 180;
         const vOffset = Math.abs(idx - 3);
-        const startDist = 15 - vOffset * 4;
-        const endDist = 310;
+        const startX = startSpreadX[idx];
+        const startY = -10 + vOffset * 5;
+        const travelDist = 260;
 
         const wrap = document.createElement('div');
         wrap.className = 'jet-wrap';
-        wrap.style.setProperty('--sx', Math.cos(rad) * startDist + 'px');
-        wrap.style.setProperty('--sy', Math.sin(rad) * startDist + 'px');
-        wrap.style.setProperty('--ex', Math.cos(rad) * endDist + 'px');
-        wrap.style.setProperty('--ey', Math.sin(rad) * endDist + 'px');
+        wrap.style.setProperty('--sx', startX + 'px');
+        wrap.style.setProperty('--sy', startY + 'px');
+        wrap.style.setProperty('--ex', (startX + Math.cos(rad) * travelDist) + 'px');
+        wrap.style.setProperty('--ey', (startY + Math.sin(rad) * travelDist) + 'px');
         wrap.style.setProperty('--ang', deg + 'deg');
-        wrap.style.setProperty('--delay', vOffset * 0.12 + 's');
+        wrap.style.setProperty('--delay', vOffset * 0.1 + 's');
         wrap.innerHTML = `<span class="smoke"></span>${jetSVG}`;
 
         jetLayer.appendChild(wrap);
       });
+
+      fireSideBurst(leftCannon, -1);
+      fireSideBurst(rightCannon, 1);
+      setTimeout(() => {
+        fireSideBurst(leftCannon, -1);
+        fireSideBurst(rightCannon, 1);
+      }, 1350);
+      setTimeout(() => {
+        fireSideBurst(leftCannon, -1);
+        fireSideBurst(rightCannon, 1);
+      }, 2700);
 
       setTimeout(() => {
         document.getElementById('introScreen').classList.add('hidden');
